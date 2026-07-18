@@ -21,7 +21,7 @@ This is not a scientific benchmark. The models ran through different coding tool
 
 I started with a [TanStack and Cloudflare boilerplate](https://github.com/Ngineer101/tendon-tanstack-template) that already included authentication, billing and an existing dashboard.
 
-The task was to add MCP server connections to the dashboard. Users needed to be able to connect, test, edit, reconnect and disconnect an MCP server. Free users could connect three servers, while paying users had no limit.
+The task was to add MCP server connections to the dashboard. Users needed to be able to connect, reconnect, edit, test and disconnect an MCP server. Free users could connect three servers, while paying users had no limit.
 
 This was deliberately not just a UI task. The prompt also required each model to:
 
@@ -29,7 +29,7 @@ This was deliberately not just a UI task. The prompt also required each model to
 - discover OAuth configuration and complete the authentication flow
 - encrypt credentials before storing them
 - enforce billing limits on the server
-- protect against SSRF, unsafe redirects and credentials leaking into logs
+- protect against SSRF, unsafe redirects and credential leakage into logs
 - add useful tests and document its assumptions
 - use the existing design patterns
 - test the feature in a browser and create a pull request
@@ -86,29 +86,31 @@ Using different coding tools makes this less controlled, but also more realistic
 
 The tools do not report tokens in exactly the same way.
 
-GPT reports total input tokens with the cached portion included. Claude Code reports input, cache reads and cache writes separately. OpenCode also reports input and cache reads separately, and its JSON exports provide exact wall time and spend. All nine OpenCode runs reported zero cache-write tokens.
+Codex reports total input tokens with the cached portion included. Claude Code reports input, cache reads and cache writes separately. OpenCode also reports input and cache reads separately, and its JSON exports provide exact wall time and spend. All nine OpenCode runs reported zero cache-write tokens.
 
-The GPT and Fable screenshots use rounded `K` and `M` values. I kept that precision instead of inventing more accurate numbers. The Codex sessions did not expose a dollar cost, so GPT spend is marked as not reported.
+The Codex and Claude Code screenshots use rounded `K` and `M` values. I kept the rounded values rather than inventing precision the tools didn't report. The Codex sessions did not expose a dollar cost, so GPT spend is marked as not reported.
 
 This means the token columns are useful, but not perfectly comparable. Time and spend tell us how much activity happened. They do not tell us whether the result was good.
 
 ## Results at a glance
 
-| Model           | Average session time |  Average input |         Average cache read | Average output | Average reasoning | Average spend | Spend across 3 runs |
-| --------------- | -------------------: | -------------: | -------------------------: | -------------: | ----------------: | ------------: | ------------------: |
-| GPT-5.6 Sol     |              38m 20s | 13.1067M total | 12.8067M included in input |         61,174 |             17.3K |  Not reported |        Not reported |
-| Fable 5         |           2h 15m 19s |          33.9K |                   21.0333M |      130.9667K |      Not reported |      $34.1633 |             $102.49 |
-| Kimi K3         |        1h 9m 26.253s |     203,838.33 |              20,257,066.67 |      67,703.67 |         32,442.67 |    $8.1908300 |         $24.5724900 |
-| GLM-5.2         |          49m 31.557s |     343,882.67 |              16,739,861.33 |      70,171.33 |        0 reported |    $5.1425535 |        $15.42766064 |
-| DeepSeek V4 Pro |          13m 13.972s |         80,146 |               6,565,077.33 |      27,148.67 |          7,605.67 |    $0.0888982 |        $0.266694556 |
+| Model           | Average session time | Average input |        Average cache read | Average output | Average reasoning | Average spend | Spend across 3 runs |
+| --------------- | -------------------: | ------------: | ------------------------: | -------------: | ----------------: | ------------: | ------------------: |
+| GPT-5.6 Sol     |              38m 20s |   13.1M total | 12.8M (included in input) |          61.2K |             17.3K |  Not reported |        Not reported |
+| Fable 5         |         2h 15m 19s\* |         33.9K |                     21.0M |         131.0K |      Not reported |        $34.16 |             $102.49 |
+| Kimi K3         |             1h 9m 26s |        203.8K |                     20.3M |          67.7K |             32.4K |         $8.19 |              $24.57 |
+| GLM-5.2         |              49m 32s |        343.9K |                     16.7M |          70.2K |        0 reported |         $5.14 |              $15.43 |
+| DeepSeek V4 Pro |              13m 14s |         80.1K |                      6.6M |          27.1K |              7.6K |         $0.09 |               $0.27 |
 
-The range is slightly ridiculous. Fable averaged more than two hours and $34 per run. DeepSeek averaged thirteen minutes and nine cents.
+\*Wall time. Fable's average API time was about 27 minutes - most of the wall time was the session waiting on permission prompts, not the model working. More on that in the Fable section.
+
+The range is ridiculous. Fable averaged more than two hours of wall time and $34 per run. DeepSeek averaged thirteen minutes and nine cents.
 
 That does not automatically make DeepSeek better. It might be extremely efficient, or it might have skipped half the task. Likewise, Fable's 131K output tokens might represent a complete implementation, or a lot of unnecessary code. Token count is not a quality score.
 
 ## GPT-5.6 Sol: fast, active and hard to price
 
-GPT finished every run in 38–39 minutes. It made between 87 and 110 tool calls and increased its reasoning output across the three sessions.
+GPT finished every run in 38–39 minutes. It made between 87 and 110 tool calls, and its reasoning output grew across the three sessions.
 
 That is a useful profile for product work. It moved quickly, used the available tools and did not require hours to finish. My main frustration is cost visibility. Codex did not expose a dollar cost for these sessions, which makes a proper value comparison impossible.
 
@@ -118,7 +120,7 @@ That is a useful profile for product work. It moved quickly, used the available 
 | 2   |          38m | 12.51M (12.26M cached) | 55,208 (17.5K reasoning) | Not reported |
 | 3   |          39m | 16.41M (16.13M cached) | 68,983 (21.5K reasoning) | Not reported |
 
-![GPT-5.6 Sol telemetry for all three runs](/Model%20evals/Screenshot%202026-07-18%20at%2000.53.02.png)
+![GPT-5.6 Sol telemetry for all three runs](/model-evals/Screenshot%202026-07-18%20at%2000.53.02.png)
 
 **Where it probably fits:** complex product work with an engineer in the loop, especially when iteration speed matters more than knowing the exact marginal cost.
 
@@ -128,7 +130,7 @@ Fable was remarkably consistent. All three runs took about two hours and fifteen
 
 Consistency is valuable, but a 3,900-line diff is not automatically a good thing. Someone still has to review and maintain it.
 
-Fable also created the most operator friction. One session repeatedly asked for approval to run Git and GitHub commands even though the commands had already been allowed. Safe defaults are good. Repeatedly asking the same question is not.
+Fable also created the most operator friction. One session repeatedly asked for approval to run git and GitHub commands even though the commands had already been allowed. Safe defaults are good. Repeatedly asking the same question is not.
 
 | Run | Session time (wall / API) | Input | Cache read / write | Output |  Spend |
 | --- | ------------------------: | ----: | -----------------: | -----: | -----: |
@@ -136,7 +138,9 @@ Fable also created the most operator friction. One session repeatedly asked for 
 | 2   |      2h 15m 22s / 27m 44s | 31.6K |     20.2M / 316.0K | 133.4K | $33.50 |
 | 3   |      2h 14m 38s / 26m 25s | 29.4K |     20.7M / 307.2K | 127.2K | $33.52 |
 
-![Fable 5 telemetry from the first run](/Model%20evals/Screenshot%202026-07-17%20at%2023.25.55.png)
+The wall-clock times deserve a caveat. Fable's API time was only 26–28 minutes per run, so most of those two hours were the session sitting idle, waiting for me to approve commands. Measured by active model time, Fable was actually faster than GPT.
+
+![Fable 5 telemetry from the first run](/model-evals/Screenshot%202026-07-17%20at%2023.25.55.png)
 
 **Where it probably fits:** large, loosely defined tasks where persistence matters more than cost or speed, and a human is available to handle permissions.
 
@@ -144,9 +148,9 @@ Fable also created the most operator friction. One session repeatedly asked for 
 
 Kimi, GLM and DeepSeek ran through the same OpenCode setup, so they provide the cleanest direct cost comparison in this experiment.
 
-![OpenCode telemetry for the Kimi K3, GLM-5.2 and DeepSeek V4 Pro runs](/Model%20evals/Screenshot%202026-07-17%20at%2023.47.46.png)
+![OpenCode telemetry for the Kimi K3, GLM-5.2 and DeepSeek V4 Pro runs](/model-evals/Screenshot%202026-07-17%20at%2023.47.46.png)
 
-I use this screenshot once because it contains all nine sessions. The exact numbers are below.
+This one screenshot covers all nine sessions. The exact per-run numbers are broken out in each model's section below.
 
 ## Kimi K3: the deliberate thinker
 
@@ -160,7 +164,7 @@ That can be a reasonable trade for an ambiguous task with many interacting requi
 | 2   | 1h 14m 32.332s | 232,820 | 26,082,307 | 73,343 (37,518 reasoning) | $10.1860671 |
 | 3   |    59m 46.193s | 188,181 | 16,733,859 | 61,277 (30,018 reasoning) |  $6.9541257 |
 
-[View the shared OpenCode telemetry screenshot.](/Model%20evals/Screenshot%202026-07-17%20at%2023.47.46.png)
+[View the shared OpenCode telemetry screenshot.](/model-evals/Screenshot%202026-07-17%20at%2023.47.46.png)
 
 **Where it probably fits:** ambiguous product or architecture work where additional reasoning time is acceptable.
 
@@ -176,7 +180,7 @@ Its runs varied from 39 to 60 minutes and $4.15 to $6.33. It looks like the prag
 | 2   |  59m 42.085s | 222,942 | 13,397,632 | 79,829 | 0 reported | $4.14675072 |
 | 3   |  38m 40.943s | 295,093 | 16,556,864 | 53,147 | 0 reported | $4.95176164 |
 
-[View the shared OpenCode telemetry screenshot.](/Model%20evals/Screenshot%202026-07-17%20at%2023.47.46.png)
+[View the shared OpenCode telemetry screenshot.](/model-evals/Screenshot%202026-07-17%20at%2023.47.46.png)
 
 **Where it probably fits:** substantial autonomous work where you want a balance between cost, speed and persistence.
 
@@ -184,7 +188,7 @@ Its runs varied from 39 to 60 minutes and $4.15 to $6.33. It looks like the prag
 
 DeepSeek is the economic outlier. The average run took just over thirteen minutes and cost less than nine cents. All three runs together cost $0.266694556.
 
-It also used fewer turns and produced far fewer output tokens. That could mean excellent efficiency. It could also mean missing functionality. This is why I would only use it for this kind of task with a strict review afterwards.
+It also used fewer turns and produced far fewer output tokens. That could mean excellent efficiency. It could also mean missing functionality. That is why, for this kind of task, I would only use it with a strict review afterwards.
 
 | Run | Session time |  Input | Cache read |        Output (reasoning) |        Spend |
 | --- | -----------: | -----: | ---------: | ------------------------: | -----------: |
@@ -192,7 +196,7 @@ It also used fewer turns and produced far fewer output tokens. That could mean e
 | 2   |  12m 34.042s | 92,708 |  5,680,384 |  19,875 (5,867 reasoning) | $0.083314912 |
 | 3   |  17m 56.067s | 78,202 | 10,909,056 | 45,555 (11,396 reasoning) | $0.123110568 |
 
-[View the shared OpenCode telemetry screenshot.](/Model%20evals/Screenshot%202026-07-17%20at%2023.47.46.png)
+[View the shared OpenCode telemetry screenshot.](/model-evals/Screenshot%202026-07-17%20at%2023.47.46.png)
 
 **Where it probably fits:** prototypes, first passes and well-specified tasks where cost and feedback speed matter most.
 
