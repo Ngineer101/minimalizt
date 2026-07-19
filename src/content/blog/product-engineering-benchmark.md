@@ -123,6 +123,8 @@ Quality meant how close a pull request was to something I would be comfortable s
 
 This is still a subjective review. That is unavoidable. Product engineering quality cannot be reduced just to whether the code compiles.
 
+A 3/5 was a useful foundation that needed material changes. A 4/5 was a strong implementation with smaller issues. A 5/5 would be close to ship-ready.
+
 ## Final quality ranking
 
 | Rank | Model           | Average | Result                                      |
@@ -229,7 +231,7 @@ The downside is obvious. It cost around $34 per run, and much of the two-hour wa
 
 Kimi K3 is, surprisingly, the most interesting alternative. It's hyped by many people online for good reason. It finished second on quality, averaged about $8 per run and completed the task in roughly an hour. That is a strong trade when Fable is too expensive.
 
-GPT-5.6 Sol is another good alternative but you have to pay attention to the quality. Its quality was fairly consistent, it finished in under 40 minutes and its estimated API-equivalent cost was below Fable. It makes sense when an engineer is actively reviewing the work and wants a faster feedback loop. But to be honest, considering the huge hype about GPT-5.6 Sol and the fact that its supposed to be a Fable 5 equivalent, I'm actually disappointed in its quality. Its not nearly as good as Fable.
+GPT-5.6 Sol is another good alternative but you have to pay attention to the quality. Its quality was fairly consistent, it finished in under 40 minutes and its estimated API-equivalent cost was below Fable. It makes sense when an engineer is actively reviewing the work and wants a faster feedback loop. But to be honest, considering the huge hype about GPT-5.6 Sol and the fact that it's supposed to be a Fable 5 equivalent, I'm actually disappointed in its quality. It's not nearly as good as Fable.
 
 GLM is cheaper, but its output was less convincing. DeepSeek is dramatically cheaper and faster (for good reason), but it also produced the weakest code. For a security-sensitive, end-to-end feature, that is not a trade I would make.
 
