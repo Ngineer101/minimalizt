@@ -103,13 +103,15 @@ Codex did not expose a dollar cost. The GPT figures below are lower-bound, API-e
 
 ## Results at a glance
 
-| Model           | Average session time | Average input |        Average cache read | Average output | Average reasoning | Average spend | Spend across 3 runs |
-| --------------- | -------------------: | ------------: | ------------------------: | -------------: | ----------------: | ------------: | ------------------: |
-| GPT-5.6 Sol     |              38m 20s |   13.1M total | 12.8M (included in input) |          61.2K |             17.3K |  Not reported |        Not reported |
-| Fable 5         |         2h 15m 19s\* |         33.9K |                     21.0M |         131.0K |      Not reported |        $34.16 |             $102.49 |
-| Kimi K3         |             1h 9m 26s |        203.8K |                     20.3M |          67.7K |             32.4K |         $8.19 |              $24.57 |
-| GLM-5.2         |              49m 32s |        343.9K |                     16.7M |          70.2K |        0 reported |         $5.14 |              $15.43 |
-| DeepSeek V4 Pro |              13m 14s |         80.1K |                      6.6M |          27.1K |              7.6K |         $0.09 |               $0.27 |
+| Model           |   Average session time |           Average cost |      Cost across 3 runs | Average quality |
+| --------------- | ---------------------: | ---------------------: | ----------------------: | --------------: |
+| Fable 5         | 2h 15m 19s wall time\* |                 $34.16 |                 $102.49 |           4.0/5 |
+| Kimi K3         |              1h 9m 26s |                  $8.19 |                  $24.57 |           3.3/5 |
+| GPT-5.6 Sol     |                38m 20s | ~$9.74 API-equivalent† | ~$29.22 API-equivalent† |           3.0/5 |
+| GLM-5.2         |                49m 32s |                  $5.14 |                  $15.43 |           3.0/5 |
+| DeepSeek V4 Pro |                13m 14s |                  $0.09 |                   $0.27 |           2.7/5 |
+
+\*Fable's average API time was about 27 minutes. The remaining wall time was mostly idle time and waiting for human input. Permission prompts contributed to that delay.
 
 †Codex did not report spend. The GPT figures estimate what the same tokens would cost at standard API rates and exclude unreported cache-write costs.
 
@@ -117,41 +119,61 @@ The range is ridiculous. Fable averaged more than two hours of wall time and $34
 
 The code review explains part of that difference. Fable produced the best output. DeepSeek produced the weakest. Cheap and fast did not mean better in this experiment.
 
-## GPT-5.6 Sol: fast, active and hard to price
+## How I defined quality
+
+Quality meant how close a pull request was to something I would be comfortable shipping. I reviewed feature completeness, correctness, security, tests, UX, maintainability and the quality of the model's assumptions.
+
+This is still a subjective review. That is unavoidable. Product engineering quality cannot be reduced to whether the code compiles.
+
+## Final quality ranking
+
+| Rank | Model           | Average | Result                                      |
+| ---: | --------------- | ------: | ------------------------------------------- |
+|    1 | Fable 5         |   4.0/5 | Best quality and most consistent            |
+|    2 | Kimi K3         |   3.3/5 | The surprise of the experiment              |
+|    3 | GPT-5.6 Sol     |   3.0/5 | Consistent, but needed material changes     |
+|    4 | GLM-5.2         |   3.0/5 | Tied on score, weaker in the overall review |
+|    5 | DeepSeek V4 Pro |   2.7/5 | Fastest and cheapest, but lowest quality    |
+
+GPT and GLM tied numerically. I ranked GPT higher based on the overall quality of the implementations.
+
+## GPT-5.6 Sol: quick and consistent
 
 GPT finished every run in 38–39 minutes. It made between 87 and 110 tool calls, and its reasoning output grew across the three sessions.
 
-That is a useful profile for product work. It moved quickly, used the available tools and did not require hours to finish. My main frustration is cost visibility. Codex did not expose a dollar cost for these sessions, which makes a proper value comparison impossible.
+Every implementation scored 3/5. The consistency is useful, but the code still needed material changes before I would ship it.
 
-| Run | Session time |   Total input (cached) |       Output (reasoning) |        Spend |
-| --- | -----------: | ---------------------: | -----------------------: | -----------: |
-| 1   |          38m | 10.40M (10.03M cached) | 59,331 (12.9K reasoning) | Not reported |
-| 2   |          38m | 12.51M (12.26M cached) | 55,208 (17.5K reasoning) | Not reported |
-| 3   |          39m | 16.41M (16.13M cached) | 68,983 (21.5K reasoning) | Not reported |
+| Run | PR                                                                    | Quality | Session time |   Total input (cached) |       Output (reasoning) | API-equivalent cost |
+| --- | --------------------------------------------------------------------- | ------: | -----------: | ---------------------: | -----------------------: | ------------------: |
+| 1   | [#16](https://github.com/Ngineer101/tendon-tanstack-template/pull/16) |     3/5 |          38m | 10.40M (10.03M cached) | 59,331 (12.9K reasoning) |              ~$8.64 |
+| 2   | [#15](https://github.com/Ngineer101/tendon-tanstack-template/pull/15) |     3/5 |          38m | 12.51M (12.26M cached) | 55,208 (17.5K reasoning) |              ~$9.04 |
+| 3   | [#17](https://github.com/Ngineer101/tendon-tanstack-template/pull/17) |     3/5 |          39m | 16.41M (16.13M cached) | 68,983 (21.5K reasoning) |             ~$11.53 |
+
+I calculated the estimates using [OpenAI's standard API pricing](https://developers.openai.com/api/docs/pricing): $5 per million uncached input tokens, $0.50 per million cached input tokens and $30 per million output tokens. Codex did not report cache writes, which are priced separately, so these are lower-bound API equivalents rather than actual spend.
 
 ![GPT-5.6 Sol telemetry for all three runs](/model-evals/Screenshot%202026-07-18%20at%2000.53.02.png)
 
-**Where it probably fits:** complex product work with an engineer in the loop, especially when iteration speed matters more than knowing the exact marginal cost.
+**Verdict:** a good alternative to Fable when you want faster iteration and can accept more review work.
 
-## Fable 5: consistent, exhaustive and expensive
+## Fable 5: the best output, at a price
 
-Fable was remarkably consistent. All three runs took about two hours and fifteen minutes, produced 127K–133K output tokens and cost roughly $34. Each run also added around 3,800–3,900 lines of code.
+Fable was remarkably consistent. All three runs scored 4/5, took about two hours and fifteen minutes of wall time and cost roughly $34. Each run also added around 3,800–3,900 lines of code.
 
-Consistency is valuable, but a 3,900-line diff is not automatically a good thing. Someone still has to review and maintain it.
+Consistency is valuable, but a 3,900-line diff is not automatically a good thing. Someone still has to review and maintain it. In this case, though, the larger and more expensive runs also produced the strongest implementations.
 
-Fable also created the most operator friction. One session repeatedly asked for approval to run git and GitHub commands even though the commands had already been allowed. Safe defaults are good. Repeatedly asking the same question is not.
+Fable created the most operator friction. One session repeatedly asked for approval to run Git and GitHub commands even though the commands had already been allowed. Weird quirk I noticed - and a good reminder that LLMs are not deterministic.
 
-| Run | Session time (wall / API) | Input | Cache read / write | Output |  Spend |
-| --- | ------------------------: | ----: | -----------------: | -----: | -----: |
-| 1   |      2h 15m 57s / 28m 17s | 40.7K |     22.2M / 314.4K | 132.3K | $35.47 |
-| 2   |      2h 15m 22s / 27m 44s | 31.6K |     20.2M / 316.0K | 133.4K | $33.50 |
-| 3   |      2h 14m 38s / 26m 25s | 29.4K |     20.7M / 307.2K | 127.2K | $33.52 |
+| Run | PR                                                                    | Quality | Session time (wall / API) | Input | Cache read / write | Output |   Cost |
+| --- | --------------------------------------------------------------------- | ------: | ------------------------: | ----: | -----------------: | -----: | -----: |
+| 1   | [#14](https://github.com/Ngineer101/tendon-tanstack-template/pull/14) |     4/5 |      2h 15m 57s / 28m 17s | 40.7K |     22.2M / 314.4K | 132.3K | $35.47 |
+| 2   | [#13](https://github.com/Ngineer101/tendon-tanstack-template/pull/13) |     4/5 |      2h 15m 22s / 27m 44s | 31.6K |     20.2M / 316.0K | 133.4K | $33.50 |
+| 3   | [#12](https://github.com/Ngineer101/tendon-tanstack-template/pull/12) |     4/5 |      2h 14m 38s / 26m 25s | 29.4K |     20.7M / 307.2K | 127.2K | $33.52 |
 
-The wall-clock times deserve a caveat. Fable's API time was only 26–28 minutes per run, so most of those two hours were the session sitting idle, waiting for me to approve commands. Measured by active model time, Fable was actually faster than GPT.
+The wall time should not be confused with active model time. Fable only spent 26–28 minutes making API requests. The rest of the session was idle or waiting for human input.
 
 ![Fable 5 telemetry from the first run](/model-evals/Screenshot%202026-07-17%20at%2023.25.55.png)
 
-**Where it probably fits:** large, loosely defined tasks where persistence matters more than cost or speed, and a human is available to handle permissions.
+**Verdict:** the best choice when output quality matters most and the extra cost and operator time are acceptable.
 
 ## The OpenCode models
 
@@ -159,78 +181,60 @@ Kimi, GLM and DeepSeek ran through the same OpenCode setup, so they provide the 
 
 ![OpenCode telemetry for the Kimi K3, GLM-5.2 and DeepSeek V4 Pro runs](/model-evals/Screenshot%202026-07-17%20at%2023.47.46.png)
 
-This one screenshot covers all nine sessions. The exact per-run numbers are broken out in each model's section below.
+This one screenshot covers all nine sessions. The per-run numbers and reviews are below.
 
-## Kimi K3: the deliberate thinker
+## Kimi K3: the surprise second place
 
 Kimi was the slowest OpenCode model and used the most reported reasoning tokens. Its runs took roughly an hour and cost between $6.95 and $10.19.
 
-That can be a reasonable trade for an ambiguous task with many interacting requirements. It makes less sense when the work is already well specified and fast feedback matters.
+It also produced the second-best code. One run scored 4/5 and the other two scored 3/5. I did not expect Kimi to finish above GPT, but it did.
 
-| Run |   Session time |   Input | Cache read |        Output (reasoning) |       Spend |
-| --- | -------------: | ------: | ---------: | ------------------------: | ----------: |
-| 1   |  1h 14m 0.234s | 190,514 | 17,955,034 | 68,491 (29,792 reasoning) |  $7.4322972 |
-| 2   | 1h 14m 32.332s | 232,820 | 26,082,307 | 73,343 (37,518 reasoning) | $10.1860671 |
-| 3   |    59m 46.193s | 188,181 | 16,733,859 | 61,277 (30,018 reasoning) |  $6.9541257 |
+| Run | PR                                                                    | Quality | Session time |   Input | Cache read | Output / reasoning |   Cost |
+| --- | --------------------------------------------------------------------- | ------: | -----------: | ------: | ---------: | -----------------: | -----: |
+| 1   | [#10](https://github.com/Ngineer101/tendon-tanstack-template/pull/10) |     3/5 |    1h 14m 0s | 190,514 | 17,955,034 |    68,491 / 29,792 |  $7.43 |
+| 2   | [#11](https://github.com/Ngineer101/tendon-tanstack-template/pull/11) |     4/5 |   1h 14m 32s | 232,820 | 26,082,307 |    73,343 / 37,518 | $10.19 |
+| 3   | [#8](https://github.com/Ngineer101/tendon-tanstack-template/pull/8)   |     3/5 |      59m 46s | 188,181 | 16,733,859 |    61,277 / 30,018 |  $6.95 |
 
-[View the shared OpenCode telemetry screenshot.](/model-evals/Screenshot%202026-07-17%20at%2023.47.46.png)
+**Verdict:** the best value if you want stronger output than GPT or GLM without paying Fable prices.
 
-**Where it probably fits:** ambiguous product or architecture work where additional reasoning time is acceptable.
+## GLM-5.2: cheaper, but less convincing
 
-## GLM-5.2: the middle ground
+GLM averaged just under 50 minutes and $5.14 per run. It also produced the highest average output-token count of the three OpenCode models, although its telemetry reported zero reasoning tokens.
 
-GLM averaged just under 50 minutes and $5.14 per run. It also produced the highest average output of the three OpenCode models, although its telemetry reported zero reasoning tokens.
+All three implementations scored 3/5. That tied GPT numerically, but GPT's implementations were stronger in the overall review.
 
-Its runs varied from 39 to 60 minutes and $4.15 to $6.33. It looks like the pragmatic option when DeepSeek feels too lightweight and Kimi feels too slow.
+| Run | PR                                                                  | Quality | Session time |   Input | Cache read | Output |  Reasoning |  Cost |
+| --- | ------------------------------------------------------------------- | ------: | -----------: | ------: | ---------: | -----: | ---------: | ----: |
+| 1   | [#6](https://github.com/Ngineer101/tendon-tanstack-template/pull/6) |     3/5 |      50m 12s | 513,613 | 20,265,088 | 77,538 | 0 reported | $6.33 |
+| 2   | [#7](https://github.com/Ngineer101/tendon-tanstack-template/pull/7) |     3/5 |      59m 42s | 222,942 | 13,397,632 | 79,829 | 0 reported | $4.15 |
+| 3   | [#9](https://github.com/Ngineer101/tendon-tanstack-template/pull/9) |     3/5 |      38m 41s | 295,093 | 16,556,864 | 53,147 | 0 reported | $4.95 |
 
-| Run | Session time |   Input | Cache read | Output |  Reasoning |       Spend |
-| --- | -----------: | ------: | ---------: | -----: | ---------: | ----------: |
-| 1   |  50m 11.643s | 513,613 | 20,265,088 | 77,538 | 0 reported | $6.32914828 |
-| 2   |  59m 42.085s | 222,942 | 13,397,632 | 79,829 | 0 reported | $4.14675072 |
-| 3   |  38m 40.943s | 295,093 | 16,556,864 | 53,147 | 0 reported | $4.95176164 |
+**Verdict:** a reasonable budget option, but Kimi delivered better code and GPT completed the task faster.
 
-[View the shared OpenCode telemetry screenshot.](/model-evals/Screenshot%202026-07-17%20at%2023.47.46.png)
+## DeepSeek V4 Pro: cheap for a reason
 
-**Where it probably fits:** substantial autonomous work where you want a balance between cost, speed and persistence.
+DeepSeek is the economic outlier. The average run took just over thirteen minutes and cost nine cents. All three runs together cost $0.27.
 
-## DeepSeek V4 Pro: absurdly cheap and fast
+It also finished last on quality. The first run scored 2/5, while the other two scored 3/5. DeepSeek is useful for generating a first pass, but I would not trust it with this kind of feature without a strict review.
 
-DeepSeek is the economic outlier. The average run took just over thirteen minutes and cost less than nine cents. All three runs together cost $0.266694556.
+| Run | PR                                                                  | Quality | Session time |  Input | Cache read | Output / reasoning |  Cost |
+| --- | ------------------------------------------------------------------- | ------: | -----------: | -----: | ---------: | -----------------: | ----: |
+| 1   | [#1](https://github.com/Ngineer101/tendon-tanstack-template/pull/1) |     2/5 |       9m 12s | 69,528 |  3,105,792 |     16,016 / 5,554 | $0.06 |
+| 2   | [#4](https://github.com/Ngineer101/tendon-tanstack-template/pull/4) |     3/5 |      12m 34s | 92,708 |  5,680,384 |     19,875 / 5,867 | $0.08 |
+| 3   | [#5](https://github.com/Ngineer101/tendon-tanstack-template/pull/5) |     3/5 |      17m 56s | 78,202 | 10,909,056 |    45,555 / 11,396 | $0.12 |
 
-It also used fewer turns and produced far fewer output tokens. That could mean excellent efficiency. It could also mean missing functionality. That is why, for this kind of task, I would only use it with a strict review afterwards.
+**Verdict:** excellent for cheap prototypes, but the savings disappear quickly if an engineer has to rebuild the feature.
 
-| Run | Session time |  Input | Cache read |        Output (reasoning) |        Spend |
-| --- | -----------: | -----: | ---------: | ------------------------: | -----------: |
-| 1   |   9m 11.806s | 69,528 |  3,105,792 |  16,016 (5,554 reasoning) | $0.060269076 |
-| 2   |  12m 34.042s | 92,708 |  5,680,384 |  19,875 (5,867 reasoning) | $0.083314912 |
-| 3   |  17m 56.067s | 78,202 | 10,909,056 | 45,555 (11,396 reasoning) | $0.123110568 |
+## The time, cost and quality trade-off
 
-[View the shared OpenCode telemetry screenshot.](/model-evals/Screenshot%202026-07-17%20at%2023.47.46.png)
+Fable 5 is the clear winner. It produced the best code overall by far. If quality is the priority, I would choose Fable.
 
-**Where it probably fits:** prototypes, first passes and well-specified tasks where cost and feedback speed matter most.
+The downside is obvious. It cost around $34 per run, and much of the two-hour wall time was spent waiting for human input. Better output came with more cost and more operator friction (you always have the option to run with `claude --permission-mode bypassPermissions` but I'm not trusting that in a non-sandbox environment).
 
-## Which model should you use?
+Kimi K3 is, surprisingly, the most interesting alternative. It's hyped by my many people online for good reason. It finished second on quality, averaged about $8 per run and completed the task in roughly an hour. That is a strong trade when Fable is too expensive.
 
-I have not picked a winner yet. I still need to review the pull requests for feature completeness, security, tests, UX, maintainability and consistency across all three runs.
+GPT-5.6 Sol is another good alternative but you have to pay attention to the quality. Its quality was fairly consistent, it finished in under 40 minutes and its estimated API-equivalent cost was below Fable. It makes sense when an engineer is actively reviewing the work and wants a faster feedback loop. But to be honest, considering the huge hype about GPT-5.6 Sol, I'm actually disappointed in its quality.
 
-Based only on the process data, my current view is:
+GLM is cheaper, but its output was less convincing. DeepSeek is dramatically cheaper and faster (for good reason), but it also produced the weakest code. For a security-sensitive, end-to-end feature, that is not a trade I would make.
 
-- use **DeepSeek V4 Pro** when you want a cheap and fast first attempt
-- use **GLM-5.2** when you want the most balanced OpenCode option
-- use **Kimi K3** when the task is ambiguous enough to justify more reasoning
-- use **Fable 5** when you want persistence and do not care much about cost
-- use **GPT-5.6 Sol** when an engineer is actively collaborating with the agent and iteration speed matters
-
-My guess is that **GPT-5.6 Sol will produce the strongest overall product implementation**, while **GLM-5.2 will offer the most interesting balance of capability and measured cost**.
-
-DeepSeek is the wildcard. If its pull requests cover the full brief, its economics are hard to ignore.
-
-## What this experiment already taught me
-
-The best model is not necessarily the smartest model. It is the model that produces code you are comfortable shipping at a cost and speed that make sense for the task.
-
-A nine-cent run is expensive if it creates a week of cleanup. A $34 run is cheap if it produces a secure implementation that only needs a quick review.
-
-This experiment is too small to settle the model debate, and that was never the goal. It is a practical snapshot of how five models behave when asked to do something closer to real product work.
-
-That is more interesting to me than another leaderboard.
+This was a fun (not very scientific) experiment as a weekend project. And it challenged some of the biases I had about the frontier AI models.
