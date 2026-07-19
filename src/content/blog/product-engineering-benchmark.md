@@ -11,9 +11,9 @@ Most AI coding benchmarks are too clean.
 
 They ask a model to solve a small, isolated problem with a clear answer. That is useful for measuring coding ability, but it is not how product engineering works.
 
-Real product work is messy. Requirements are incomplete. The existing codebase has opinions. Security, billing, tests and UX all matter at the same time. The difficult part is often not writing the code, but making dozens of small decisions without breaking something else.
+Real product work is messy. Requirements are sometimes incomplete. The existing codebase has opinions. Security, billing, tests and UX all matter at the same time. The difficult part is often not writing the code, but making dozens of small decisions without breaking something else.
 
-So I ran a small home experiment. I gave five AI models the same product engineering task three times each. Fifteen runs and fifteen pull requests later, the differences in quality, time and cost were bigger than I expected.
+This weekend I ran a small home experiment. I gave five AI models the same product engineering task three times each. Fifteen runs and fifteen pull requests later, the differences in quality, time and cost were bigger than I expected.
 
 This is not a scientific benchmark. The models ran through different coding tools, the tools report tokens differently and three runs per model is a small sample. But it is close to how I actually use coding agents, which makes the results useful to me.
 
@@ -97,9 +97,7 @@ The tools do not report tokens in exactly the same way.
 
 Codex reports total input tokens with the cached portion included. Claude Code reports input, cache reads and cache writes separately. OpenCode reports input and cache reads separately. Its JSON exports also provide exact wall time and reported cost.
 
-The Codex and Claude Code screenshots use rounded `K` and `M` values. I kept that precision instead of inventing precision the tools did not report.
-
-Codex did not expose a dollar cost. The GPT figures below are lower-bound, API-equivalent estimates - not actual Codex spend. Time and cost are useful, but they do not tell us whether the result was good. That required reviewing the code.
+Codex did not expose a dollar cost. The GPT figures below are lower-bound, API-equivalent estimates - not actual Codex spend. Time and cost are useful, but they do not tell us whether the result was good. That required code review(s).
 
 ## Results at a glance
 
@@ -111,7 +109,7 @@ Codex did not expose a dollar cost. The GPT figures below are lower-bound, API-e
 | GLM-5.2         |                49m 32s |                  $5.14 |                  $15.43 |           3.0/5 |
 | DeepSeek V4 Pro |                13m 14s |                  $0.09 |                   $0.27 |           2.7/5 |
 
-\*Fable's average API time was about 27 minutes. The remaining wall time was mostly idle time and waiting for human input. Permission prompts contributed to that delay.
+\*Fable's average API time was about 27 minutes. The remaining wall time was mostly idle time and waiting for my input. Permission prompts contributed to that delay.
 
 †Codex did not report spend. The GPT figures estimate what the same tokens would cost at standard API rates and exclude unreported cache-write costs.
 
@@ -123,7 +121,7 @@ The code review explains part of that difference. Fable produced the best output
 
 Quality meant how close a pull request was to something I would be comfortable shipping. I reviewed feature completeness, correctness, security, tests, UX, maintainability and the quality of the model's assumptions.
 
-This is still a subjective review. That is unavoidable. Product engineering quality cannot be reduced to whether the code compiles.
+This is still a subjective review. That is unavoidable. Product engineering quality cannot be reduced just to whether the code compiles.
 
 ## Final quality ranking
 
@@ -135,13 +133,11 @@ This is still a subjective review. That is unavoidable. Product engineering qual
 |    4 | GLM-5.2         |   3.0/5 | Tied on score, weaker in the overall review |
 |    5 | DeepSeek V4 Pro |   2.7/5 | Fastest and cheapest, but lowest quality    |
 
-GPT and GLM tied numerically. I ranked GPT higher based on the overall quality of the implementations.
-
 ## GPT-5.6 Sol: quick and consistent
 
 GPT finished every run in 38–39 minutes. It made between 87 and 110 tool calls, and its reasoning output grew across the three sessions.
 
-Every implementation scored 3/5. The consistency is useful, but the code still needed material changes before I would ship it.
+Every implementation scored 3/5. The consistency is useful, but the code still needed some changes before I would ship it.
 
 | Run | PR                                                                    | Quality | Session time |   Total input (cached) |       Output (reasoning) | API-equivalent cost |
 | --- | --------------------------------------------------------------------- | ------: | -----------: | ---------------------: | -----------------------: | ------------------: |
@@ -199,7 +195,7 @@ It also produced the second-best code. One run scored 4/5 and the other two scor
 
 ## GLM-5.2: cheaper, but less convincing
 
-GLM averaged just under 50 minutes and $5.14 per run. It also produced the highest average output-token count of the three OpenCode models, although its telemetry reported zero reasoning tokens.
+GLM averaged just under 50 minutes and $5.14 per run. It also produced the highest average output-token count of the three OpenCode models, although its telemetry reported zero reasoning tokens (not sure if this is accurate though).
 
 All three implementations scored 3/5. That tied GPT numerically, but GPT's implementations were stronger in the overall review.
 
@@ -231,9 +227,9 @@ Fable 5 is the clear winner. It produced the best code overall by far. If qualit
 
 The downside is obvious. It cost around $34 per run, and much of the two-hour wall time was spent waiting for human input. Better output came with more cost and more operator friction (you always have the option to run with `claude --permission-mode bypassPermissions` but I'm not trusting that in a non-sandbox environment).
 
-Kimi K3 is, surprisingly, the most interesting alternative. It's hyped by my many people online for good reason. It finished second on quality, averaged about $8 per run and completed the task in roughly an hour. That is a strong trade when Fable is too expensive.
+Kimi K3 is, surprisingly, the most interesting alternative. It's hyped by many people online for good reason. It finished second on quality, averaged about $8 per run and completed the task in roughly an hour. That is a strong trade when Fable is too expensive.
 
-GPT-5.6 Sol is another good alternative but you have to pay attention to the quality. Its quality was fairly consistent, it finished in under 40 minutes and its estimated API-equivalent cost was below Fable. It makes sense when an engineer is actively reviewing the work and wants a faster feedback loop. But to be honest, considering the huge hype about GPT-5.6 Sol, I'm actually disappointed in its quality.
+GPT-5.6 Sol is another good alternative but you have to pay attention to the quality. Its quality was fairly consistent, it finished in under 40 minutes and its estimated API-equivalent cost was below Fable. It makes sense when an engineer is actively reviewing the work and wants a faster feedback loop. But to be honest, considering the huge hype about GPT-5.6 Sol and the fact that its supposed to be a Fable 5 equivalent, I'm actually disappointed in its quality. Its not nearly as good as Fable.
 
 GLM is cheaper, but its output was less convincing. DeepSeek is dramatically cheaper and faster (for good reason), but it also produced the weakest code. For a security-sensitive, end-to-end feature, that is not a trade I would make.
 
