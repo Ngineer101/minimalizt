@@ -3,7 +3,7 @@ title: "I gave five AI models the same product engineering task (aka the slop ev
 pubDate: 2026-07-18
 tags: ["AI", "Cloudflare", "TanStack"]
 draft: false
-description: "A home experiment comparing GPT-5.6 Sol, Fable 5, Kimi K3, GLM-5.2 and DeepSeek V4 Pro on the same end-to-end product engineering task."
+description: "A home experiment comparing GPT-5.6 Sol, Fable 5, Kimi K3, GLM-5.2 and DeepSeek V4 Pro on code quality, time and cost."
 heroImage: "/blog-cover-16.jpg"
 ---
 
@@ -13,7 +13,7 @@ They ask a model to solve a small, isolated problem with a clear answer. That is
 
 Real product work is messy. Requirements are incomplete. The existing codebase has opinions. Security, billing, tests and UX all matter at the same time. The difficult part is often not writing the code, but making dozens of small decisions without breaking something else.
 
-So I ran a small home experiment. I gave five AI models the same product engineering task three times each. Fifteen runs, fifteen pull requests and quite a lot of tokens later, the differences were bigger than I expected.
+So I ran a small home experiment. I gave five AI models the same product engineering task three times each. Fifteen runs and fifteen pull requests later, the differences in quality, time and cost were bigger than I expected.
 
 This is not a scientific benchmark. The models ran through different coding tools, the tools report tokens differently and three runs per model is a small sample. But it is close to how I actually use coding agents, which makes the results useful to me.
 
@@ -36,9 +36,10 @@ This was deliberately not just a UI task. The prompt also required each model to
 
 The prompt was specific about the important security boundaries but left enough ambiguity for the model to make product and engineering decisions. That was the point. I wanted to see how each model handled the gaps, not only whether it could generate code.
 
-The original prompt:
+<details>
+<summary>View the original prompt</summary>
 
-```
+```text
 Add a feature to the dashboard page (/dashboard) that allows a user to connect MCP servers to this application. Free users are allowed to connect 3 MCP servers max, paying users can connect unlimited servers. Showcase the already configured MCP servers in a grid format. Follow the existing design and UI patterns in this project.
 
 The MCP server connection flow should include configuring the server URL, OAuth discovery, and allowing the user to authenticate with their MCP server. The state should then be saved in the database so the user can utilize the MCP server in their chat sessions. Encrypt the auth data before saving it in the database. Put extra focus on creating a smooth user experience by providing clear feedback and error handling. Add subtle micro animations to enhance the user experience when the user interacts with the MCP server connection flow.
@@ -66,13 +67,21 @@ Nice to have:
 - Screenshot the newly built feature and save the screenshots in the repo
 ```
 
-Every run started from the same template and had access to [agent-browser](https://agent-browser.dev/) for browser testing. You can inspect [all the pull requests and implementations on GitHub](https://github.com/Ngineer101/tendon-tanstack-template/pulls).
+</details>
+
+## Methodology
+
+All fifteen runs started from the same baseline commit and the same prompt. Each run used a fresh working directory and had access to [agent-browser](https://agent-browser.dev/) for browser testing.
+
+I treated each model and its coding harness as one package. I did not try to normalize context management, tool use or permission flows because those are part of the experience. Human intervention was limited to permissions and operational prompts; I did not guide the implementation decisions or fix the generated code.
+
+You can inspect [all fifteen pull requests and implementations on GitHub](https://github.com/Ngineer101/tendon-tanstack-template/pulls).
 
 ## The models
 
 I tested a mix of expensive frontier models and cheaper alternatives:
 
-| Model           | Coding tool     | Runs |
+| Model           | Harness         | Runs |
 | --------------- | --------------- | ---: |
 | GPT-5.6 Sol     | Codex CLI       |    3 |
 | Fable 5         | Claude Code CLI |    3 |
@@ -80,17 +89,17 @@ I tested a mix of expensive frontier models and cheaper alternatives:
 | GLM-5.2         | OpenCode CLI    |    3 |
 | DeepSeek V4 Pro | OpenCode CLI    |    3 |
 
-Using different coding tools makes this less controlled, but also more realistic. A model is only as useful as the agent around it. Tool use, permissions, context management and cost visibility are part of the experience.
+Using different harnesses makes this less controlled, but also more realistic. A model is only as useful as the agent around it. Tool use, permissions, context management and cost visibility are part of the product.
 
 ## A note on the numbers
 
 The tools do not report tokens in exactly the same way.
 
-Codex reports total input tokens with the cached portion included. Claude Code reports input, cache reads and cache writes separately. OpenCode also reports input and cache reads separately, and its JSON exports provide exact wall time and spend. All nine OpenCode runs reported zero cache-write tokens.
+Codex reports total input tokens with the cached portion included. Claude Code reports input, cache reads and cache writes separately. OpenCode reports input and cache reads separately. Its JSON exports also provide exact wall time and reported cost.
 
-The Codex and Claude Code screenshots use rounded `K` and `M` values. I kept the rounded values rather than inventing precision the tools didn't report. The Codex sessions did not expose a dollar cost, so GPT spend is marked as not reported.
+The Codex and Claude Code screenshots use rounded `K` and `M` values. I kept that precision instead of inventing precision the tools did not report.
 
-This means the token columns are useful, but not perfectly comparable. Time and spend tell us how much activity happened. They do not tell us whether the result was good.
+Codex did not expose a dollar cost. The GPT figures below are lower-bound, API-equivalent estimates - not actual Codex spend. Time and cost are useful, but they do not tell us whether the result was good. That required reviewing the code.
 
 ## Results at a glance
 
@@ -102,11 +111,11 @@ This means the token columns are useful, but not perfectly comparable. Time and 
 | GLM-5.2         |              49m 32s |        343.9K |                     16.7M |          70.2K |        0 reported |         $5.14 |              $15.43 |
 | DeepSeek V4 Pro |              13m 14s |         80.1K |                      6.6M |          27.1K |              7.6K |         $0.09 |               $0.27 |
 
-\*Wall time. Fable's average API time was about 27 minutes - most of the wall time was the session waiting on permission prompts, not the model working. More on that in the Fable section.
+†Codex did not report spend. The GPT figures estimate what the same tokens would cost at standard API rates and exclude unreported cache-write costs.
 
 The range is ridiculous. Fable averaged more than two hours of wall time and $34 per run. DeepSeek averaged thirteen minutes and nine cents.
 
-That does not automatically make DeepSeek better. It might be extremely efficient, or it might have skipped half the task. Likewise, Fable's 131K output tokens might represent a complete implementation, or a lot of unnecessary code. Token count is not a quality score.
+The code review explains part of that difference. Fable produced the best output. DeepSeek produced the weakest. Cheap and fast did not mean better in this experiment.
 
 ## GPT-5.6 Sol: fast, active and hard to price
 
