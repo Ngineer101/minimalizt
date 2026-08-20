@@ -205,9 +205,8 @@ export default function PulsingBackground() {
     }
 
     const init = () => {
-      const s = getComputedStyle(canvases[0]);
-      w = ~~s.width.split("px")[0];
-      h = ~~s.height.split("px")[0];
+      w = window.innerWidth;
+      h = window.innerHeight;
       _min = 0.75 * min(w, h);
 
       const rows = ~~(h / unit_y) + 2;
