@@ -1,0 +1,14 @@
+src/content/blog/good-product-development-needs-to-be-deliberate.md
+  h_e31f15a7c97762 45,61,99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "cb18fa4cbc801a998fbe88427808f4601ad1d262",
+  "prompts": {},
+  "humans": {
+    "h_e31f15a7c97762": {
+      "author": "Nico Botha <nicolaasb@pm.me>"
+    }
+  }
+}
