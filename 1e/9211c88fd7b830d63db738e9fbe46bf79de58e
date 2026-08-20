@@ -1,0 +1,30 @@
+src/content/blog/good-product-development-needs-to-be-deliberate.md
+  s_e91ad8dcbb7646::t_8ca821215c9c69 1-125
+  s_e91ad8dcbb7646::t_0c99638b953c81 126-127
+src/components/PulsingBackground.tsx
+  s_3a5260de64c432::t_c934e48e9740f7 208-209
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1e9211c88fd7b830d63db738e9fbe46bf79de58e",
+  "prompts": {},
+  "sessions": {
+    "s_3a5260de64c432": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ec2616d5-749c-4cef-b2b9-ce672c01a8bb",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Nico Botha <nicolaasb@pm.me>"
+    },
+    "s_e91ad8dcbb7646": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a01faa-ee31-7610-8305-00f4bbc5b83c",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "Nico Botha <nicolaasb@pm.me>"
+    }
+  }
+}
