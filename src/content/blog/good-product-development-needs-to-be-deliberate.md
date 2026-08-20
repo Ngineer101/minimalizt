@@ -42,7 +42,7 @@ It is developing taste (it's a cliche for good reason).
 
 Design and user experience remain enormous bottlenecks in agentic software development.
 
-An agent will happily produce a technically correct interface that is confusing, cluttered, and bare usable. You can improve the result with more prompting, but that only moves the responsibility back to the person writing the prompt.
+An agent will happily produce a technically correct interface that is confusing, cluttered, and barely usable. You can improve the result with more prompting, but that only moves the responsibility back to the person writing the prompt.
 
 To ask for a better experience, you first need to recognize what is wrong with the current one.
 
@@ -58,7 +58,7 @@ AI can help you turn your taste into a product faster than ever before. It canno
 
 When adding a feature took weeks, it forced teams to think carefully about whether it is really needed. The friction created a natural checkpoint: is this actually worth building?
 
-That checkpoint is gone.
+That checkpoint is now gone.
 
 Now, when you are on a roll with your coding agent(s), it is tempting to just build everything at once. One feature suggests another. The agent finishes both and proposes three more. Before long, a focused product has become an “everything” platform full of settings, modes, and half-developed ideas.
 
@@ -96,7 +96,7 @@ One-shotting an entire product, with every feature you can imagine included from
 
 Even if the implementation is flawless, the product can still be wrong.
 
-Build quickly. Learn quickly. But still learn.
+Build quickly. Learn quickly. With a strong emphasis on "learn".
 
 ## Restraint builds trust
 
