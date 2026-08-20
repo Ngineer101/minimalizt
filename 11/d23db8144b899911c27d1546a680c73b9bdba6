@@ -1,0 +1,19 @@
+src/styles/global.css
+  s_3a5260de64c432::t_22c48803525ac9 100-104,107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "11d23db8144b899911c27d1546a680c73b9bdba6",
+  "prompts": {},
+  "sessions": {
+    "s_3a5260de64c432": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ec2616d5-749c-4cef-b2b9-ce672c01a8bb",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Nico Botha <nicolaasb@pm.me>"
+    }
+  }
+}
