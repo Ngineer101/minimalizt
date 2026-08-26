@@ -1,0 +1,19 @@
+src/pages/about.astro
+  s_89d891e6a832b2::t_7f45d9bf7f5027 50,54-56,65-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b969cfd59e8a0be159fe7da31219c9b1a18ab17f",
+  "prompts": {},
+  "sessions": {
+    "s_89d891e6a832b2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fc1b4cf7affeuaRidcjS4jsZy6",
+        "model": "kimi-k3"
+      },
+      "human_author": "Nico Botha <nicolaasb@pm.me>"
+    }
+  }
+}
